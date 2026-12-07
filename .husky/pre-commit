@@ -1,7 +1,11 @@
 #!/bin/sh
-# yar commit gate (constitution Article XXVIII)
-set -e
-unformatted=$(gofmt -l $(git ls-files '*.go'))
+# yar commit gate (constitution Article XXVIII): gate exactly the staged snapshot.
+set -eu
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+cd "$snapshot"
+unformatted=$(gofmt -l .)
 if [ -n "$unformatted" ]; then
   echo "gofmt: unformatted files:" >&2
   echo "$unformatted" >&2
